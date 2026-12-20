@@ -4,11 +4,13 @@ const c = require('../controllers/projectController');
 const validate = require('../middleware/validate');
 const { protect, authorize } = require('../middleware/auth');
 const optionalAuth = require('../middleware/optionalAuth');
+const { isGithubRepo } = require('../utils/github');
 
 const projectRules = [
   body('title').trim().notEmpty().withMessage('Title is required').isLength({ max: 120 }),
   body('description').trim().notEmpty().withMessage('Description is required'),
   body('skills').optional().isArray().withMessage('Skills must be a list'),
+  body('githubRepo').trim().notEmpty().withMessage('GitHub repository link is required').bail().custom(isGithubRepo),
   body('maxMembers').optional().isInt({ min: 1, max: 50 }).withMessage('Team size must be between 1 and 50'),
 ];
 const idRule = param('id').isMongoId().withMessage('Invalid project id');
@@ -25,6 +27,7 @@ router.post('/', protect, authorize('student'), projectRules, validate, c.create
 router.get('/:id', optionalAuth, idRule, validate, c.getOne);
 router.put('/:id', protect, idRule, [
   body('title').optional().trim().notEmpty().withMessage('Title cannot be empty'),
+  body('githubRepo').optional().trim().notEmpty().withMessage('GitHub repository link cannot be empty').bail().custom(isGithubRepo),
   body('status').optional().isIn(['open', 'in-progress', 'completed']).withMessage('Invalid status'),
 ], validate, c.update);
 router.delete('/:id', protect, idRule, validate, c.remove);

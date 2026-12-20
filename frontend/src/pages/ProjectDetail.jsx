@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import { Alert, StatusPill, Tags, useFetch } from '../components/Ui';
+import { Alert, GithubLink, StatusPill, Tags, useFetch } from '../components/Ui';
 
 export default function ProjectDetail() {
   const { id } = useParams();
@@ -35,6 +35,7 @@ export default function ProjectDetail() {
       <div className="between"><h2>{project.title}</h2><StatusPill status={project.status} /></div>
       <p className="muted small">Started by {project.owner.name}{project.owner.college && ` · ${project.owner.college}`}</p>
       <p className="pre">{project.description}</p>
+      <p>Repository: {project.githubRepo ? <GithubLink href={project.githubRepo} label={project.githubRepo.replace('https://github.com/', '')} /> : <span className="muted">not linked yet</span>}</p>
       <h4>Skills wanted</h4><Tags items={project.skills} />
       <h4>Team ({project.members.length}/{project.maxMembers})</h4>
       <ul className="plain">
@@ -55,7 +56,9 @@ export default function ProjectDetail() {
         myApplication ? <p>Your application is <StatusPill status={myApplication.status} />.</p>
         : project.status === 'completed' ? <p className="muted">This project is completed.</p>
         : full ? <p className="muted">This team is full.</p>
-        : (
+        : !user.githubLink ? (
+          <div className="alert err">Add your GitHub profile link before applying, so the owner can invite you as a collaborator. <Link to="/profile">Go to your profile</Link></div>
+        ) : (
           <form className="form" onSubmit={(e) => { e.preventDefault(); run(() => api.post(`/projects/${id}/apply`, { message }), 'Application sent'); }}>
             <label>Why do you want to join?<textarea rows={3} maxLength={1000} value={message} onChange={(e) => setMessage(e.target.value)} /></label>
             <button className="btn">Apply to join</button>
