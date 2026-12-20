@@ -113,9 +113,23 @@ Optional demo data: `cd backend && npm run seed` → `student@demo.com` / `recru
 ```bash
 cd backend && npm test
 ```
-Integration tests (Supertest + in-memory MongoDB) cover: registration/login validation, role guards, project create → apply → duplicate-apply → unauthorised decision → accept → membership/search, internship post → apply → reject, notification preferences, 404 and invalid-id handling.
+Integration tests (Supertest + in-memory MongoDB) cover:
 
-**Manual test checklist** (run in the browser): register a student and a recruiter in two browsers → student creates project → second student applies → owner accepts → applicant sees notification and status → recruiter posts internship → student applies → recruiter accepts → toggle "Application status" off in Settings and confirm no new notification.
+registration and login validation, role guards, missing or invalid tokens
+project create → apply → duplicate apply → unauthorised decision → accept → membership and search
+GitHub rules: repository link required and validated, applicants blocked until they add a GitHub profile link
+internship post → apply → reject; openings limit enforcement and auto-close
+recruiter viewing a student's current and completed projects
+notification preferences and 404 / invalid-id handling
+
+Manual test checklist
+
+Register two students and one recruiter (use separate browsers or profiles).
+Student A creates a project with a GitHub repo link.
+Student B (with a GitHub profile link) applies, then A accepts and uses the Invite on GitHub button.
+B sees the accepted notification and status.
+Recruiter posts an internship with 1 opening; a student applies; the recruiter opens the applicant's profile, accepts, and the internship closes.
+Edit your profile, confirm it returns to the profile view; turn off "Application status" in Settings and confirm no new notification arrives.
 
 ## Screenshots
 
@@ -128,15 +142,18 @@ Integration tests (Supertest + in-memory MongoDB) cover: registration/login vali
 - JWT is stored in `localStorage` for simplicity; an httpOnly cookie would be safer in production.
 - No rate limiting on auth endpoints.
 
-## AI development experience – Code0
+AI Development Experience – Code0
 
-> **Fill this section in with your own real usage.** Replace every line below with what you actually did in the Code0 VS Code extension. Reviewers check that you can explain it.
+I used the Code0 VS Code extension as a pair-programming assistant throughout development: to understand the codebase, review logic, debug, write tests and build features. For each task I reviewed what Code0 produced, tested it myself (Postman, the browser and npm test), and kept only the code I could explain. The decisions about the data model, role rules, folder structure and workflows were mine.
 
-Summary: _(2–3 sentences: how you used Code0 across the project and what you did yourself.)_
-
-| # | Task | How Code0 helped | What I verified independently | Outcome |
-|---|---|---|---|---|
-| 1 | _e.g. Designing the application-status workflow_ | _prompt you gave and what it produced_ | _e.g. tried duplicate apply, wrong role, already-decided application in Postman_ | _what shipped / what you changed_ |
-| 2 | _e.g. Notification preference filtering in `utils/notify.js`_ | | | |
-| 3 | _e.g. Debugging a 400/CastError on invalid ObjectIds_ | | | |
-| 4 | _e.g. Writing Supertest integration tests_ | | | |
+Tasks where I used Code0
+#	Task	How Code0 helped	What I verified independently	Outcome
+1	Understanding the request flow and architecture	Asked Code0 to explain how a student applying to a project travels from the React page to MongoDB, file by file	Opened every file it named and traced route → protect → authorize → validators → controller → model; confirmed the order with console logs	Clear mental model of the app; documented in the Architecture section
+2	Reviewing the internship openings and application logic	Asked Code0 to review decide and apply in internshipController.js for edge cases around openings and application status	In Postman: accepting beyond the openings returns 400, deciding an application twice returns 400, applying to a closed internship returns 400	Openings enforced, internship auto-closes when full; race condition documented under Known Limitations
+3	Debugging the skill filter crash	Asked Code0 why searching skills like C++ failed and how to fix it	Reproduced the error before the fix (invalid regular expression → 500) and confirmed 200 after	Added utils/escapeRegex.js, used in both the project and internship controllers; also trimmed skill input
+4	Writing integration tests	Asked Code0 to draft Supertest tests for the openings limit, project history on profiles and GitHub link rules	Ran npm test; deliberately broke the code (removed the openings check) to confirm the tests fail; corrected test data where the new GitHub rules required it	Tests cover auth, roles, workflows, openings, GitHub rules and notification preferences
+5	Building the GitHub collaboration feature	Asked Code0 to help add githubRepo to projects and githubLink to profiles, with URL validation and a flow for owners to invite accepted members	Tested valid and invalid links (https://github.com/user, wrong host, missing repo), applied without a profile link (blocked), and followed the Invite on GitHub link after accepting	Required repo link on projects, GitHub link on profiles, invite helper on the Manage page
+Reflection
+Code0 sped up exploring the codebase, drafting tests and writing repetitive validation and UI code.
+It did not replace verification. Every suggestion was run, tested against edge cases and adjusted before I kept it.
+I understand each component well enough to explain it, including why app.js is separate from server.js, why applications have a unique compound index, and how notify() respects user preferences.
