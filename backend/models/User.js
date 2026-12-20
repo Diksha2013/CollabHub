@@ -11,6 +11,7 @@ const userSchema = new mongoose.Schema(
     skills: [{ type: String, trim: true }],
     company: { type: String, trim: true, default: '' }, // recruiters
     college: { type: String, trim: true, default: '' }, // students
+    githubLink: { type: String, trim: true, default: '' }, // GitHub profile link, so project owners can add the user as a collaborator
     settings: {
       notifications: {
         email: { type: Boolean, default: true },

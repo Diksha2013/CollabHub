@@ -9,6 +9,7 @@ const projectSchema = new mongoose.Schema(
     maxMembers: { type: Number, default: 5, min: 1, max: 50 },
     owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     members: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], // includes owner
+    githubRepo: { type: String, default: '', trim: true }, // GitHub repo URL for this project's repository
   },
   { timestamps: true }
 );

@@ -13,9 +13,9 @@ const send = (res, status, user) => {
 };
 
 exports.register = asyncHandler(async (req, res) => {
-  const { name, email, password, role, company, college } = req.body;
+  const { name, email, password, role, company, college, githubLink } = req.body;
   if (await User.findOne({ email })) throw new ApiError(409, 'Email is already registered');
-  const user = await User.create({ name, email, password, role, company, college });
+  const user = await User.create({ name, email, password, role, company, college, githubLink });
   send(res, 201, user);
 });
 
@@ -31,7 +31,7 @@ exports.me = asyncHandler(async (req, res) => {
 });
 
 exports.updateProfile = asyncHandler(async (req, res) => {
-  const allowed = ['name', 'bio', 'skills', 'company', 'college'];
+  const allowed = ['name', 'bio', 'skills', 'company', 'college', 'githubLink'];
   allowed.forEach((k) => { if (req.body[k] !== undefined) req.user[k] = req.body[k]; });
   await req.user.save();
   res.json({ success: true, user: req.user });

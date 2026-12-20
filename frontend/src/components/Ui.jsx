@@ -29,4 +29,9 @@ export function useFetch(fn, deps = []) {
   return { ...state, reload: () => setTick((t) => t + 1) };
 }
 
+export const githubUser = (link = '') => link.replace(/\/+$/, '').split('/').pop();
+
+export const GithubLink = ({ href, label }) =>
+  href ? <a href={href} target="_blank" rel="noreferrer" className="gh">{label || `@${githubUser(href)}`} ↗</a> : <span className="muted small">No GitHub link</span>;
+
 export const parseSkills = (text) => [...new Set(text.split(',').map((s) => s.trim()).filter(Boolean))];

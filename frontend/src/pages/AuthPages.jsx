@@ -32,7 +32,7 @@ export function Login() {
 export function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: '', email: '', password: '', role: 'student', company: '', college: '' });
+  const [form, setForm] = useState({ name: '', email: '', password: '', role: 'student', company: '', college: '', githubLink: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
@@ -61,7 +61,11 @@ export function Register() {
       <label>Password<input type="password" required minLength={6} value={form.password} onChange={set('password')} /></label>
       {form.role === 'recruiter'
         ? <label>Company<input required value={form.company} onChange={set('company')} /></label>
-        : <label>College<input value={form.college} onChange={set('college')} /></label>}
+        : <>
+            <label>College<input value={form.college} onChange={set('college')} /></label>
+            <label>GitHub profile link<input type="url" placeholder="https://github.com/your-username" value={form.githubLink} onChange={set('githubLink')} />
+              <span className="muted small">Needed to apply to projects, so owners can invite you.</span></label>
+          </>}
       <button className="btn" disabled={busy}>{busy ? 'Creating…' : 'Sign up'}</button>
       <p className="muted">Already registered? <Link to="/login">Log in</Link></p>
     </form>

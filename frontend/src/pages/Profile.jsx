@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import { Alert, Empty, StatusPill, Tags, parseSkills, useFetch } from '../components/Ui';
+import { Alert, Empty, GithubLink, StatusPill, Tags, parseSkills, useFetch } from '../components/Ui';
 
 function ProjectList({ title, projects, empty }) {
   return (
@@ -16,6 +16,7 @@ function ProjectList({ title, projects, empty }) {
               <p className="muted small">{p.role} · team of {p.teamSize}</p>
               <p className="clamp">{p.description}</p>
               <Tags items={p.skills} />
+              {p.githubRepo && <p className="muted small">{p.githubRepo.replace('https://github.com/', '')}</p>}
             </Link>
           ))}
         </div>
@@ -43,7 +44,7 @@ export default function Profile() {
   const p = data.user;
 
   const startEdit = () => {
-    setForm({ name: p.name, bio: p.bio || '', skills: (p.skills || []).join(', '), company: p.company || '', college: p.college || '' });
+    setForm({ name: p.name, bio: p.bio || '', skills: (p.skills || []).join(', '), company: p.company || '', college: p.college || '', githubLink: p.githubLink || '' });
     setMsg({ error: '', success: '' });
     setEditing(true);
   };
@@ -71,6 +72,10 @@ export default function Profile() {
           <label>Name<input required value={form.name} onChange={set('name')} /></label>
           <label>Bio<textarea rows={4} maxLength={500} value={form.bio} onChange={set('bio')} placeholder="What are you building or looking for?" /></label>
           <label>Skills (comma separated)<input value={form.skills} onChange={set('skills')} placeholder="React, Node.js, MongoDB" /></label>
+          <label>GitHub profile link
+            <input type="url" placeholder="https://github.com/your-username" value={form.githubLink} onChange={set('githubLink')} />
+            <span className="muted small">Project owners use this to invite you as a collaborator.</span>
+          </label>
           {p.role === 'recruiter'
             ? <label>Company<input value={form.company} onChange={set('company')} /></label>
             : <label>College<input value={form.college} onChange={set('college')} /></label>}
@@ -91,6 +96,7 @@ export default function Profile() {
               {p.role === 'recruiter' ? `Recruiter${p.company ? ` at ${p.company}` : ''}` : `Student${p.college ? ` at ${p.college}` : ''}`}
               {' · '}joined {new Date(p.createdAt).toLocaleDateString()}
             </p>
+            <p>GitHub: {p.githubLink ? <GithubLink href={p.githubLink} /> : <span className="muted">{isOwn ? 'not added yet. Add it with Edit profile so owners can invite you.' : 'not added'}</span>}</p>
             {p.bio ? <p className="pre">{p.bio}</p> : isOwn && <p className="muted">Add a short bio so teams and recruiters know who you are.</p>}
             {p.skills?.length > 0 ? <Tags items={p.skills} /> : isOwn && <p className="muted small">No skills added yet.</p>}
           </div>

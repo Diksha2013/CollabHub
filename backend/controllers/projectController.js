@@ -6,7 +6,7 @@ const notify = require('../utils/notify');
 const escapeRegex = require('../utils/escapeRegex');
 
 const populateProject = (q) =>
-  q.populate('owner', 'name email college').populate('members', 'name email skills');
+  q.populate('owner', 'name email college githubLink').populate('members', 'name email skills githubLink');
 
 const getOwnedProject = async (id, userId) => {
   const project = await Project.findById(id);
@@ -33,9 +33,9 @@ exports.list = asyncHandler(async (req, res) => {
 });
 
 exports.create = asyncHandler(async (req, res) => {
-  const { title, description, skills, maxMembers } = req.body;
+  const { title, description, skills, maxMembers, githubRepo } = req.body;
   const project = await Project.create({
-    title, description, skills, maxMembers,
+    title, description, skills, maxMembers, githubRepo,
     owner: req.user._id,
     members: [req.user._id],
   });
@@ -59,7 +59,7 @@ exports.mine = asyncHandler(async (req, res) => {
 
 exports.update = asyncHandler(async (req, res) => {
   const project = await getOwnedProject(req.params.id, req.user._id);
-  ['title', 'description', 'skills', 'status', 'maxMembers'].forEach((k) => {
+  ['title', 'description', 'skills', 'status', 'maxMembers', 'githubRepo'].forEach((k) => {
     if (req.body[k] !== undefined) project[k] = req.body[k];
   });
   if (project.maxMembers < project.members.length) {
@@ -85,6 +85,9 @@ exports.apply = asyncHandler(async (req, res) => {
     throw new ApiError(400, 'You are already a member of this project');
   }
   if (project.members.length >= project.maxMembers) throw new ApiError(400, 'This team is full');
+  if (!req.user.githubLink) {
+    throw new ApiError(400, 'Add your GitHub profile link to your profile before applying, so the owner can invite you as a collaborator');
+  }
 
   const application = await ProjectApplication.create({
     project: project._id, applicant: req.user._id, message: req.body.message,
@@ -96,9 +99,9 @@ exports.apply = asyncHandler(async (req, res) => {
 // GET /api/projects/:id/applications (owner)
 exports.applications = asyncHandler(async (req, res) => {
   const project = await getOwnedProject(req.params.id, req.user._id);
-  await project.populate('members', 'name email');
+  await project.populate('members', 'name email githubLink');
   const applications = await ProjectApplication.find({ project: project._id })
-    .populate('applicant', 'name email skills bio college').sort({ createdAt: -1 });
+    .populate('applicant', 'name email skills bio college githubLink').sort({ createdAt: -1 });
   res.json({ success: true, project, applications });
 });
 
@@ -118,7 +121,10 @@ exports.decide = asyncHandler(async (req, res) => {
   application.status = req.body.status;
   await application.save();
   await notify(application.applicant, 'application',
-    `Your application to "${project.title}" was ${application.status}`, `/projects/${project._id}`);
+    application.status === 'accepted'
+      ? `Your application to "${project.title}" was accepted. Watch your GitHub invitations: the owner will add you as a collaborator.`
+      : `Your application to "${project.title}" was ${application.status}`,
+    `/projects/${project._id}`);
   res.json({ success: true, application });
 });
 
