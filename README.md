@@ -136,10 +136,12 @@ Edit your profile, confirm it returns to the profile view; turn off "Application
 > Add screenshots here (`docs/screenshots/*.png`): login, projects list, project detail, manage applicants, internships, recruiter dashboard, notifications, settings.
 
 ## Known limitations
-- Email notifications are logged to the server console; a real provider (Nodemailer/SendGrid) is not wired up.
+- Collaborators are not added on GitHub automatically; the owner is guided to the repo's access settings and sends the invite manually (automating it would need GitHub OAuth and the GitHub API).
+- Email notifications are logged to the server console; no real email provider (Nodemailer/SendGrid) is wired up.
 - Notifications are fetched by polling every 30 seconds, not pushed with WebSockets.
+- Accepting applicants is not transactional, so two simultaneous accepts could exceed a team size or the openings count; an atomic conditional update would fix this.
 - No password reset, email verification or file upload (resume is a link).
-- JWT is stored in `localStorage` for simplicity; an httpOnly cookie would be safer in production.
+- JWT is stored in localStorage for simplicity; an httpOnly cookie would be safer in production.
 - No rate limiting on auth endpoints.
 
 AI Development Experience – Code0
