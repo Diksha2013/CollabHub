@@ -166,22 +166,33 @@ The tests cover authentication and role guards, the project apply/accept flow, G
 
 ## 7. Screenshots
 
-> Add your screenshots to `docs/screenshots/` using the file names below.
+### 1. Home Page
+![Home Page](screenshots/Home%20Page.png)
 
-| Screen | Screenshot |
-|---|---|
-| Login and register | `![Auth](docs/screenshots/auth.png)` |
-| Projects list and search | `![Projects](docs/screenshots/projects.png)` |
-| Project detail with GitHub repo | `![Project detail](docs/screenshots/project-detail.png)` |
-| Manage applicants and Invite on GitHub | `![Manage](docs/screenshots/manage.png)` |
-| Internships (with openings) | `![Internships](docs/screenshots/internships.png)` |
-| Recruiter dashboard and applicants | `![Recruiter](docs/screenshots/recruiter.png)` |
-| Profile (view and edit) | `![Profile](docs/screenshots/profile.png)` |
-| Notifications and settings | `![Notifications](docs/screenshots/notifications.png)` |
+### 2. Authentication (Login / Register)
+![Authentication](screenshots/Register.png)
 
-**Demo video:** `<add your demo link here>`
+### 3. Projects List and Search
+![Projects](screenshots/Projects.png)
 
----
+### 4. Internships
+![Internships](screenshots/Internship.png)
+
+### 5. My Projects
+![My Project](screenshots/MyProjects.png)
+
+### 6. My Applications
+![My Application](screenshots/MyApplications.png)
+
+### 8.Internship Applicants
+![Internship Applicants](screenshots/InternshipApplicants.png)
+
+### 7. Student Profile
+![Student Profile](screenshots/Student%20Profile.png)
+
+### 8. Notifications and Settings
+![Notifications](screenshots/Notification.png)
+
 
 ## 8. AI Development Experience – Code0
 
