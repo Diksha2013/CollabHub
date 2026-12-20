@@ -133,7 +133,32 @@ Edit your profile, confirm it returns to the profile view; turn off "Application
 
 ## Screenshots
 
-> Add screenshots here (`docs/screenshots/*.png`): login, projects list, project detail, manage applicants, internships, recruiter dashboard, notifications, settings.
+### 1. Home Page
+![Home Page](screenshots/Home%20Page.png)
+
+### 2. Authentication (Login / Register)
+![Authentication](screenshots/Register.png)
+
+### 3. Projects List and Search
+![Projects](screenshots/Projects.png)
+
+### 4. Internships
+![Internships](screenshots/Internship.png)
+
+### 5. My Projects
+![My Project](screenshots/MyProjects.png)
+
+### 6. My Applications
+![My Application](screenshots/MyApplications.png)
+
+### 8.Internship Applicants
+![Internship Applicants](screenshots/InternshipApplicants.png)
+
+### 7. Student Profile
+![Student Profile](screenshots/Student%20Profile.png)
+
+### 8. Notifications and Settings
+![Notifications](screenshots/Notification.png)
 
 ## Known limitations
 - Collaborators are not added on GitHub automatically; the owner is guided to the repo's access settings and sends the invite manually (automating it would need GitHub OAuth and the GitHub API).
@@ -144,7 +169,7 @@ Edit your profile, confirm it returns to the profile view; turn off "Application
 - JWT is stored in localStorage for simplicity; an httpOnly cookie would be safer in production.
 - No rate limiting on auth endpoints.
 
-AI Development Experience – Code0
+## AI Development Experience – Code0
 
 I used the Code0 VS Code extension as a pair-programming assistant throughout development: to understand the codebase, review logic, debug, write tests and build features. For each task I reviewed what Code0 produced, tested it myself (Postman, the browser and npm test), and kept only the code I could explain. The decisions about the data model, role rules, folder structure and workflows were mine.
 
