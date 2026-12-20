@@ -22,7 +22,10 @@ exports.list = asyncHandler(async (req, res) => {
   const filter = { status: 'open' };
   if (q) filter.$text = { $search: q };
   if (location) filter.location = new RegExp(escapeRegex(location), 'i');
-  if (skill) filter.skills = new RegExp(`^${escapeRegex(skill)}$`, 'i');
+  if (skill) {
+   const cleanSkill = skill.trim();
+   filter.skills = new RegExp(`^${escapeRegex(cleanSkill)}$`, 'i');
+ }
 
   const [internships, total] = await Promise.all([
     Internship.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).populate('recruiter', 'name company'),
@@ -105,7 +108,7 @@ exports.apply = asyncHandler(async (req, res) => {
 exports.applications = asyncHandler(async (req, res) => {
   const internship = await getOwned(req.params.id, req.user._id);
   const applications = await InternshipApplication.find({ internship: internship._id })
-    .populate('applicant', 'name email skills bio college').sort({ createdAt: -1 });
+    .populate('applicant', 'name email skills bio college githubLink').sort({ createdAt: -1 });
   res.json({ success: true, internship, applications });
 });
 

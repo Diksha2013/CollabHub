@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
-import { Alert, Empty, StatusPill, Tags, useFetch } from '../components/Ui';
+import { Alert, Empty, GithubLink, StatusPill, Tags, useFetch } from '../components/Ui';
 
 export default function InternshipApplicants() {
   const { id } = useParams();
@@ -24,6 +24,7 @@ export default function InternshipApplicants() {
           <div className="between"><h4><Link to={`/profile/${a.applicant._id}`}>{a.applicant.name}</Link></h4><StatusPill status={a.status} /></div>
           <p className="muted small">{a.applicant.email}{a.applicant.college && ` · ${a.applicant.college}`}</p>
           <Tags items={a.applicant.skills} />
+          <p>GitHub: <GithubLink href={a.applicant.githubLink} /></p>
           {a.coverLetter && <p className="pre">{a.coverLetter}</p>}
           <p><Link to={`/profile/${a.applicant._id}`}>View profile &amp; project history</Link></p>
           {a.resumeLink && <p><a href={a.resumeLink} target="_blank" rel="noreferrer">View resume</a></p>}

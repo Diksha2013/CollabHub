@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import api, { errorMessage } from '../api/client';
 import { Alert, parseSkills } from '../components/Ui';
 
-const blank = { title: '', description: '', skills: '', maxMembers: 5, status: 'open' };
+const blank = { title: '', description: '', skills: '', maxMembers: 5, status: 'open', githubRepo: '' };
 
 export default function ProjectForm() {
   const { id } = useParams();
@@ -17,7 +17,7 @@ export default function ProjectForm() {
     if (!id) return;
     api.get(`/projects/${id}`).then(({ data }) => {
       const p = data.project;
-      setForm({ title: p.title, description: p.description, skills: p.skills.join(', '), maxMembers: p.maxMembers, status: p.status });
+      setForm({ title: p.title, description: p.description, skills: p.skills.join(', '), maxMembers: p.maxMembers, status: p.status, githubRepo: p.githubRepo || '' });
     }).catch((e) => setError(errorMessage(e)));
   }, [id]);
 
@@ -37,6 +37,10 @@ export default function ProjectForm() {
       <label>Title<input required maxLength={120} value={form.title} onChange={set('title')} /></label>
       <label>Description<textarea required rows={6} maxLength={3000} value={form.description} onChange={set('description')} /></label>
       <label>Skills (comma separated)<input placeholder="React, Node.js, UI design" value={form.skills} onChange={set('skills')} /></label>
+      <label>GitHub repository link
+        <input type="url" required placeholder="https://github.com/your-username/your-repo" value={form.githubRepo} onChange={set('githubRepo')} />
+        <span className="muted small">Accepted teammates will be invited as collaborators on this repository.</span>
+      </label>
       <label>Max team size<input type="number" min={1} max={50} value={form.maxMembers} onChange={set('maxMembers')} /></label>
       {id && (
         <label>Status

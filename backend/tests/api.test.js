@@ -11,7 +11,7 @@ afterAll(async () => { await mongoose.disconnect(); await mongo.stop(); });
 
 const register = async (role, n) => {
   const res = await request(app).post('/api/auth/register')
-    .send({ name: `${role} ${n}`, email: `${role}${n}@test.com`, password: 'secret123', role, company: 'Acme' });
+    .send({ name: `${role} ${n}`, email: `${role}${n}@test.com`, password: 'secret123', role, company: 'Acme', githubLink: `https://github.com/${role}${n}` });
   return { token: res.body.token, user: res.body.user, res };
 };
 const auth = (t) => ({ Authorization: `Bearer ${t}` });
@@ -43,7 +43,7 @@ describe('Project workflow', () => {
     expect((await request(app).post('/api/projects').set(auth(owner.token)).send({ title: '' })).status).toBe(400);
 
     const created = await request(app).post('/api/projects').set(auth(owner.token))
-      .send({ title: 'Chat App', description: 'Realtime chat', skills: ['React'], maxMembers: 2 });
+      .send({ title: 'Chat App', description: 'Realtime chat', skills: ['React'], maxMembers: 2, githubRepo: 'https://github.com/owner/chat-app' });
     expect(created.status).toBe(201);
     const id = created.body.project._id;
 
@@ -87,6 +87,56 @@ describe('Internship workflow + notification settings', () => {
       .set(auth(rec.token)).send({ status: 'rejected' });
     expect(rej.body.application.status).toBe('rejected');
     expect((await request(app).get('/api/notifications').set(auth(stu.token))).body.notifications.length).toBeGreaterThan(0);
+  });
+  it('enforces number of openings and closes the internship when filled', async () => {
+    const rec = await register('recruiter', 4);
+    const s1 = await register('student', 6);
+    const s2 = await register('student', 7);
+    expect((await request(app).post('/api/internships').set(auth(rec.token))
+      .send({ title: 'T', description: 'D', openings: 0 })).status).toBe(400);
+    const post = await request(app).post('/api/internships').set(auth(rec.token))
+      .send({ title: 'One seat', description: 'D', openings: 1 });
+    expect(post.body.internship.openings).toBe(1);
+    const id = post.body.internship._id;
+    const a1 = await request(app).post(`/api/internships/${id}/apply`).set(auth(s1.token)).send({});
+    const a2 = await request(app).post(`/api/internships/${id}/apply`).set(auth(s2.token)).send({});
+    expect((await request(app).patch(`/api/internships/applications/${a1.body.application._id}`)
+      .set(auth(rec.token)).send({ status: 'accepted' })).status).toBe(200);
+    // second acceptance must fail, internship auto-closed
+    expect((await request(app).patch(`/api/internships/applications/${a2.body.application._id}`)
+      .set(auth(rec.token)).send({ status: 'accepted' })).status).toBe(400);
+    const detail = await request(app).get(`/api/internships/${id}`);
+    expect(detail.body.internship.status).toBe('closed');
+    expect(detail.body.filled).toBe(1);
+  });
+  it('shows an applicant\'s project history to a recruiter', async () => {
+    const rec = await register('recruiter', 5);
+    const stu = await register('student', 8);
+    const p = await request(app).post('/api/projects').set(auth(stu.token)).send({ title: 'Done', description: 'd', githubRepo: 'https://github.com/o/done' });
+    await request(app).post('/api/projects').set(auth(stu.token)).send({ title: 'Ongoing', description: 'd', githubRepo: 'https://github.com/o/ongoing' });
+    await request(app).put(`/api/projects/${p.body.project._id}`).set(auth(stu.token)).send({ status: 'completed' });
+    const res = await request(app).get(`/api/users/${stu.user._id}`).set(auth(rec.token));
+    expect(res.status).toBe(200);
+    expect(res.body.pastProjects.map((x) => x.title)).toEqual(['Done']);
+    expect(res.body.currentProjects.map((x) => x.title)).toEqual(['Ongoing']);
+    expect(res.body.user.password).toBeUndefined();
+    expect((await request(app).get(`/api/users/${stu.user._id}`)).status).toBe(401);
+  });
+  it('requires valid GitHub links for projects and applicants', async () => {
+    const owner = await register('student', 9);
+    const noGit = await request(app).post('/api/auth/register')
+      .send({ name: 'No Git', email: 'nogit@test.com', password: 'secret123', role: 'student' });
+    const base = { title: 'Repo test', description: 'd' };
+    expect((await request(app).post('/api/projects').set(auth(owner.token)).send(base)).status).toBe(400);
+    expect((await request(app).post('/api/projects').set(auth(owner.token)).send({ ...base, githubRepo: 'https://example.com/x/y' })).status).toBe(400);
+    const ok = await request(app).post('/api/projects').set(auth(owner.token)).send({ ...base, githubRepo: 'https://github.com/o/repo' });
+    expect(ok.status).toBe(201);
+    // applicant without a GitHub profile link is blocked until they add one
+    const blocked = await request(app).post(`/api/projects/${ok.body.project._id}/apply`).set(auth(noGit.body.token)).send({});
+    expect(blocked.status).toBe(400);
+    expect((await request(app).put('/api/auth/profile').set(auth(noGit.body.token)).send({ githubLink: 'not-a-link' })).status).toBe(400);
+    await request(app).put('/api/auth/profile').set(auth(noGit.body.token)).send({ githubLink: 'https://github.com/nogit' });
+    expect((await request(app).post(`/api/projects/${ok.body.project._id}/apply`).set(auth(noGit.body.token)).send({})).status).toBe(201);
   });
   it('respects disabled notification categories', async () => {
     const rec = await register('recruiter', 3);
